@@ -527,7 +527,9 @@
         title: '任务管理', updated: '最后更新', board: '看板', login: '登录', logout: '退出', lang: 'EN',
         schemeNight: '切换到黑夜', schemeDay: '切换到白天',
         bannerIn: '还没登录。下面是正式任务，登录后才能新增、修改、排序和归档。',
-        bannerOff: '这个预览连不上正式后台。这里的添加、修改和反馈，会写到这台浏览器里的项目进展。',
+        bannerOff: '这个预览连不上正式后台。可以用预览账号登录，添加和修改会写到这台浏览器里的项目进展。',
+        bannerLocal: '预览账号已登录。添加和修改会写到这台浏览器里的项目进展。',
+        badLogin: '账号或密码不对',
         add: '新增任务', titleZh: '任务名称（中文）', titleEn: '任务名称（英文，选填）',
         owner: '负责人', dept: '所属部门', start: '开始日期', startHint: '默认今天，也可以选过去的日期',
         status: '状态', note: '最新备注（中文）', noteEn: '最新备注（英文，选填）',
@@ -555,7 +557,9 @@
         title: 'Task admin', updated: 'Updated', board: 'Board', login: 'Log in', logout: 'Log out', lang: '中文',
         schemeNight: 'Switch to night', schemeDay: 'Switch to day',
         bannerIn: 'Not signed in. These are the live tasks. Sign in to add, edit, reorder, or archive.',
-        bannerOff: 'This preview cannot reach the live admin. Adds, edits, and feedback update Project Progress in this browser.',
+        bannerOff: 'This preview cannot reach the live admin. Sign in with the preview account. Adds and edits update Project Progress in this browser.',
+        bannerLocal: 'Preview account signed in. Adds and edits update Project Progress in this browser.',
+        badLogin: 'Account or password is wrong',
         add: 'New task', titleZh: 'Title (Chinese)', titleEn: 'Title (English, optional)',
         owner: 'Owner', dept: 'Department', start: 'Start date', startHint: 'Today by default. Past dates are allowed.',
         status: 'Status', note: 'Latest note (Chinese)', noteEn: 'Latest note (English, optional)',
@@ -591,6 +595,7 @@
     var allTasks = [];
     var counts = {};
     var lastUpdated = null;
+    var SESSION_KEY = 'symbion-admin-session';
     var loggedIn = false;
     var offline = false;
     var showArchived = false;
@@ -983,8 +988,20 @@
       openLogin();
       return false;
     }
+    function previewAccount(user, pass) {
+      return user === 'admin' && pass === 'symbion2026';
+    }
+    function previewSession(on) {
+      try {
+        if (on) localStorage.setItem(SESSION_KEY, '1');
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (err) {}
+    }
+    function hasPreviewSession() {
+      try { return localStorage.getItem(SESSION_KEY) === '1'; } catch (err) { return false; }
+    }
     function openLogin() {
-      document.getElementById('loginError').textContent = offline ? t('bannerOff') : '';
+      document.getElementById('loginError').textContent = '';
       document.getElementById('loginLayer').hidden = false;
       document.getElementById('loginUser').focus();
     }
@@ -1047,8 +1064,9 @@
       document.getElementById('loginCancel').textContent = t('cancel');
       document.getElementById('editSave').textContent = t('save');
       var banner = document.getElementById('banner');
-      banner.hidden = loggedIn;
-      banner.textContent = offline ? t('bannerOff') : t('bannerIn');
+      banner.hidden = false;
+      banner.textContent = offline ? (loggedIn ? t('bannerLocal') : t('bannerOff')) : (loggedIn ? '' : t('bannerIn'));
+      if (!offline && loggedIn) banner.hidden = true;
       var shown = derivedCounts(tasks);
       var order = ['pending', 'running', 'blocked', 'done'];
       document.getElementById('counts').innerHTML = order.map(function (key) {
@@ -1296,9 +1314,17 @@
     });
     document.getElementById('sessionBtn').addEventListener('click', function () {
       if (!loggedIn) { openLogin(); return; }
+      if (offline) {
+        loggedIn = false;
+        showArchived = false;
+        previewSession(false);
+        paint();
+        return;
+      }
       api('login.php?action=logout', {}).finally(function () {
         loggedIn = false;
         showArchived = false;
+        previewSession(false);
         loadTasks();
       });
     });
@@ -1308,17 +1334,30 @@
       event.preventDefault();
       var error = document.getElementById('loginError');
       error.textContent = '';
+      var user = document.getElementById('loginUser').value.trim();
+      var pass = document.getElementById('loginPass').value;
       api('login.php?action=login', {
-        username: document.getElementById('loginUser').value.trim(),
-        password: document.getElementById('loginPass').value
+        username: user,
+        password: pass
       }).then(function () {
         loggedIn = true;
         offline = false;
+        previewSession(false);
         document.getElementById('loginForm').reset();
         closeLogin();
         return loadTasks();
       }).catch(function (err) {
-        error.textContent = (err && err.message) || t('fail');
+        var unreachable = offline || !err || !err.status || err.status === 404;
+        if (unreachable && previewAccount(user, pass)) {
+          loggedIn = true;
+          offline = true;
+          previewSession(true);
+          document.getElementById('loginForm').reset();
+          closeLogin();
+          paint();
+          return;
+        }
+        error.textContent = unreachable ? t('badLogin') : ((err && err.message) || t('fail'));
       });
     });
     document.getElementById('archiveToggle').addEventListener('click', function () {
@@ -1535,9 +1574,11 @@
     api('login.php?action=check').then(function (data) {
       loggedIn = !!data.logged_in;
       offline = false;
+      if (loggedIn) previewSession(false);
       return loadTasks();
     }).catch(function () {
       offline = true;
+      loggedIn = hasPreviewSession();
       return loadTasks();
     });
     paint();
