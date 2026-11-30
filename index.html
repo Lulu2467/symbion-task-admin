@@ -257,17 +257,33 @@
         grid-template-columns: 1fr; grid-template-areas: "brand" "aside" "search";
         align-items: start; margin-bottom: 16px;
       }
-      .header-aside { justify-content: flex-start; flex-wrap: wrap; }
-      .meta-block { text-align: left; }
-      .find { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-      .find::-webkit-scrollbar { display: none; }
+      html, body { overflow-x: clip; }
+      .header-aside {
+        margin-left: 0; width: 100%; justify-content: flex-start; align-items: center;
+        flex-wrap: wrap; gap: 8px 10px;
+      }
+      .meta-block { flex: 1 0 100%; text-align: left; }
+      .find { flex-wrap: wrap; overflow: visible; }
       .filters { width: auto; margin-left: 0; flex: none; justify-content: flex-start; overflow: visible; }
-      .status-radios { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-      .status-radios::-webkit-scrollbar { display: none; }
+      .status-radios { flex-wrap: wrap; overflow: visible; }
+      input[type="text"], input[type="password"], input[type="date"], input[type="search"], select, textarea {
+        max-width: 100%; min-width: 0; font-size: 16px;
+      }
+      .field, .form-grid, .repeat-row { min-width: 0; }
       .form-grid, .detail .form-grid, .repeat-row { grid-template-columns: 1fr; }
       .repeat-row .span-2 { grid-column: auto; }
       .field.full { grid-column: auto; }
-      body:has(.scrim) { overflow: hidden; }
+      .job { touch-action: pan-y; }
+      .detail-body { -webkit-overflow-scrolling: touch; }
+      body:has(#loginLayer:not([hidden])),
+      body:has(#editLayer:not([hidden])) { overflow: hidden; }
+      #loginLayer:not([hidden]) {
+        position: fixed; inset: 0; z-index: 6; overflow: auto; -webkit-overflow-scrolling: touch;
+        padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      }
+      #loginLayer:not([hidden]) .modal {
+        position: relative; top: auto; left: auto; width: 100%; margin: 0 auto; transform: none;
+      }
       .detail {
         top: auto; right: 0; left: 0; bottom: 0; width: auto; height: 78dvh; max-height: 78dvh;
         padding: 10px 0 calc(12px + env(safe-area-inset-bottom));
@@ -1121,7 +1137,7 @@
           var move = showArchived ? '' :
             '<button type="button" class="capsule" data-action="up" data-id="' + task.id + '"' + (index === 0 ? ' disabled' : '') + '>' + esc(t('up')) + '</button>' +
             '<button type="button" class="capsule" data-action="down" data-id="' + task.id + '"' + (index === list.length - 1 ? ' disabled' : '') + '>' + esc(t('down')) + '</button>';
-          return '<article class="job is-' + status + '" data-id="' + task.id + '" draggable="' + (showArchived ? 'false' : 'true') + '">' +
+          return '<article class="job is-' + status + '" data-id="' + task.id + '" draggable="false">' +
             '<div class="job-top"><h3 class="job-title">' + esc(titleOf(task)) + '</h3>' +
             '<span class="status-pill"><i class="dot"></i>' + esc(t(status)) + '</span></div>' +
             cardMeta(task, note) +
@@ -1495,10 +1511,16 @@
     (function () {
       var board = document.getElementById('board');
       var dragId = null;
+      board.addEventListener('pointerdown', function (event) {
+        var card = event.target.closest('.job');
+        if (!card) return;
+        var mouse = event.pointerType === 'mouse' && !window.matchMedia('(max-width: 720px)').matches && !showArchived;
+        card.setAttribute('draggable', mouse ? 'true' : 'false');
+      });
       board.addEventListener('dragstart', function (event) {
         var card = event.target.closest('.job');
         if (!card || showArchived) return;
-        if (window.matchMedia('(max-width: 720px)').matches) { event.preventDefault(); return; }
+        if (window.matchMedia('(max-width: 720px)').matches || event.pointerType === 'touch') { event.preventDefault(); return; }
         dragId = card.getAttribute('data-id');
         card.classList.add('dragging');
         event.dataTransfer.effectAllowed = 'move';
