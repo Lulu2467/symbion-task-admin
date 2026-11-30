@@ -175,11 +175,12 @@
     .check input { width: 16px; height: 16px; margin: 0; accent-color: #3c7a94; }
     .repeat-add { margin-top: 8px; }
     .alert {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
       color: var(--warn); font-weight: 600;
     }
-    .alert strong, .sub-count b, .sub-count em { font-variant-numeric: tabular-nums; }
+    .alert strong { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sub-count b, .sub-count em { font-variant-numeric: tabular-nums; }
     .hold { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 0 0; color: #3c7a94; font-weight: 600; }
     html[data-scheme="night"] .hold { color: #fff; }
     .hold strong { font-weight: 650; color: var(--ink); }
