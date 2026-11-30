@@ -104,9 +104,7 @@
     html[data-scheme="night"] .filter.is-on { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
     .banner { margin: -8px 0 16px; color: var(--ink-2); }
     .banner[hidden] { display: none; }
-    .counts, .filters { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .filters { margin-left: auto; }
-    .counts .filter { cursor: default; gap: 6px; }
+    .filters { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
     .is-blocked .dot { background: #f08a5e; }
     .is-running .dot { background: #1f9d57; }
@@ -263,7 +261,7 @@
       .meta-block { text-align: left; }
       .find { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
       .find::-webkit-scrollbar { display: none; }
-      .counts, .filters { width: auto; margin-left: 0; flex: none; justify-content: flex-start; overflow: visible; }
+      .filters { width: auto; margin-left: 0; flex: none; justify-content: flex-start; overflow: visible; }
       .status-radios { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
       .status-radios::-webkit-scrollbar { display: none; }
       .form-grid, .detail .form-grid, .repeat-row { grid-template-columns: 1fr; }
@@ -311,7 +309,6 @@
           <button type="button" class="capsule" id="lang">EN</button>
         </div>
         <div class="find">
-          <div class="counts" id="counts"></div>
           <div class="filters">
             <button type="button" class="filter" id="archiveToggle">查看归档</button>
           </div>
@@ -1067,11 +1064,6 @@
       banner.hidden = false;
       banner.textContent = offline ? (loggedIn ? t('bannerLocal') : t('bannerOff')) : (loggedIn ? '' : t('bannerIn'));
       if (!offline && loggedIn) banner.hidden = true;
-      var shown = derivedCounts(tasks);
-      var order = ['pending', 'running', 'blocked', 'done'];
-      document.getElementById('counts').innerHTML = order.map(function (key) {
-        return '<span class="filter is-' + key + '"><i class="dot"></i>' + esc(t(key)) + ' ' + (shown[key] || 0) + '</span>';
-      }).join('');
       var statusLabels = document.querySelectorAll('#addStatus label span, #editStatus label span');
       for (var s = 0; s < statusLabels.length; s++) {
         var input = statusLabels[s].parentNode.querySelector('input');
