@@ -61,10 +61,8 @@
       margin-right: 428px; margin-left: auto;
     }
     .site-header {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas:
-        "brand aside"
-        "search search";
-      align-items: end; column-gap: 24px; row-gap: 12px; margin-bottom: 24px;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand aside";
+      align-items: center; column-gap: 24px; margin-bottom: 24px;
     }
     .brand-block { grid-area: brand; min-width: 0; }
     h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.35; text-wrap: balance; }
@@ -74,7 +72,6 @@
       grid-area: aside; display: flex; align-items: center; justify-content: flex-end;
       gap: 12px; margin-left: auto;
     }
-    .find { grid-area: search; display: flex; align-items: center; gap: 8px; min-width: 0; }
     .meta-block { text-align: right; }
     .meta-label { display: block; margin-bottom: 2px; color: var(--ink-2); font-weight: 500; }
     .meta-value { display: block; color: var(--glow); font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -102,9 +99,8 @@
     html[data-scheme="night"] .capsule:hover,
     html[data-scheme="night"] .filter:hover,
     html[data-scheme="night"] .filter.is-on { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
-    .banner { margin: -8px 0 16px; color: var(--ink-2); }
+    .banner { margin: 0 0 16px; color: var(--ink-2); }
     .banner[hidden] { display: none; }
-    .filters { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
     .is-blocked .dot { background: #f08a5e; }
     .is-running .dot { background: #1f9d57; }
@@ -254,7 +250,7 @@
         padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
       }
       .site-header {
-        grid-template-columns: 1fr; grid-template-areas: "brand" "aside" "search";
+        grid-template-columns: 1fr; grid-template-areas: "brand" "aside";
         align-items: start; margin-bottom: 16px;
       }
       html, body { overflow-x: clip; }
@@ -263,8 +259,6 @@
         flex-wrap: wrap; gap: 8px 10px;
       }
       .meta-block { flex: 1 0 100%; text-align: left; }
-      .find { flex-wrap: wrap; overflow: visible; }
-      .filters { width: auto; margin-left: 0; flex: none; justify-content: flex-start; overflow: visible; }
       .status-radios { flex-wrap: wrap; overflow: visible; }
       input[type="text"], input[type="password"], input[type="date"], input[type="search"], select, textarea {
         max-width: 100%; min-width: 0; font-size: 16px;
@@ -323,11 +317,6 @@
             <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 1.6a5.5 5.5 0 1 0 5.6 8.2A4.5 4.5 0 0 1 8.7 1.6z"/></svg>
           </button>
           <button type="button" class="capsule" id="lang">EN</button>
-        </div>
-        <div class="find">
-          <div class="filters">
-            <button type="button" class="filter" id="archiveToggle">查看归档</button>
-          </div>
         </div>
       </header>
       <p class="banner" id="banner" hidden></p>
@@ -539,17 +528,17 @@
       zh: {
         title: '任务管理', updated: '最后更新', board: '看板', login: '登录', logout: '退出', lang: 'EN',
         schemeNight: '切换到黑夜', schemeDay: '切换到白天',
-        bannerIn: '还没登录。下面是正式任务，登录后才能新增、修改、排序和归档。',
+        bannerIn: '还没登录。下面是正式任务，登录后才能新增、修改和排序。',
         bannerOff: '这个预览连不上正式后台。可以用预览账号登录，添加和修改会写到这台浏览器里的项目进展。',
         bannerLocal: '预览账号已登录。添加和修改会写到这台浏览器里的项目进展。',
         badLogin: '账号或密码不对',
         add: '新增任务', titleZh: '任务名称（中文）', titleEn: '任务名称（英文，选填）',
         owner: '负责人', dept: '所属部门', start: '开始日期', startHint: '默认今天，也可以选过去的日期',
         status: '状态', note: '最新备注（中文）', noteEn: '最新备注（英文，选填）',
-        submit: '提交任务', archiveView: '查看归档', backLive: '返回进行中',
+        submit: '提交任务',
         pending: '待启动', running: '进行中', blocked: '阻塞', done: '已完成',
-        held: '已历时', heldFor: '已待', holding: '现在在', still: '仍在手中', edit: '编辑', archive: '归档', unarchive: '取消归档',
-        up: '上移', down: '下移', empty: '还没有任务', emptyArchive: '没有归档',
+        held: '已历时', heldFor: '已待', holding: '现在在', still: '仍在手中', edit: '编辑',
+        up: '上移', down: '下移', empty: '还没有任务',
         loginTitle: '管理员登录', user: '账号', pass: '密码', cancel: '取消', save: '保存',
         editTitle: '编辑任务', unknownDept: '未写部门', projects: '个任务', fail: '没有保存',
         pm: 'PM', designer: '设计师', eng: '工程', handoff: '移交',
@@ -569,17 +558,17 @@
       en: {
         title: 'Task admin', updated: 'Updated', board: 'Board', login: 'Log in', logout: 'Log out', lang: '中文',
         schemeNight: 'Switch to night', schemeDay: 'Switch to day',
-        bannerIn: 'Not signed in. These are the live tasks. Sign in to add, edit, reorder, or archive.',
+        bannerIn: 'Not signed in. These are the live tasks. Sign in to add, edit, or reorder.',
         bannerOff: 'This preview cannot reach the live admin. Sign in with the preview account. Adds and edits update Project Progress in this browser.',
         bannerLocal: 'Preview account signed in. Adds and edits update Project Progress in this browser.',
         badLogin: 'Account or password is wrong',
         add: 'New task', titleZh: 'Title (Chinese)', titleEn: 'Title (English, optional)',
         owner: 'Owner', dept: 'Department', start: 'Start date', startHint: 'Today by default. Past dates are allowed.',
         status: 'Status', note: 'Latest note (Chinese)', noteEn: 'Latest note (English, optional)',
-        submit: 'Add task', archiveView: 'Archived', backLive: 'Back to active',
+        submit: 'Add task',
         pending: 'Pending', running: 'Running', blocked: 'Blocked', done: 'Done',
-        held: 'Elapsed', heldFor: 'Held', holding: 'Holding', still: 'Still open', edit: 'Edit', archive: 'Archive', unarchive: 'Unarchive',
-        up: 'Up', down: 'Down', empty: 'No tasks yet', emptyArchive: 'No archived tasks',
+        held: 'Elapsed', heldFor: 'Held', holding: 'Holding', still: 'Still open', edit: 'Edit',
+        up: 'Up', down: 'Down', empty: 'No tasks yet',
         loginTitle: 'Admin sign in', user: 'Account', pass: 'Password', cancel: 'Cancel', save: 'Save',
         editTitle: 'Edit task', unknownDept: 'No department', projects: 'tasks', fail: 'Not saved',
         pm: 'PM', designer: 'Design', eng: 'Engineering', handoff: 'Handoff',
@@ -611,7 +600,6 @@
     var SESSION_KEY = 'symbion-admin-session';
     var loggedIn = false;
     var offline = false;
-    var showArchived = false;
     var editId = null;
     var savingOrder = false;
 
@@ -1067,9 +1055,6 @@
       document.getElementById('sessionBtn').textContent = loggedIn ? t('logout') : t('login');
       document.getElementById('addHeading').textContent = t('add');
       document.getElementById('addSubmit').textContent = t('submit');
-      document.getElementById('archiveToggle').textContent = showArchived ? t('backLive') : t('archiveView');
-      document.getElementById('archiveToggle').classList.toggle('is-on', showArchived);
-      document.getElementById('addPanel').hidden = showArchived;
       document.getElementById('startHint').textContent = t('startHint');
       document.getElementById('loginTitle').textContent = t('loginTitle');
       document.getElementById('editTitle').textContent = t('editTitle');
@@ -1119,7 +1104,7 @@
       document.getElementById('addNote').placeholder = t('phNote');
       document.getElementById('addNoteEn').placeholder = t('phNoteEn');
       if (!tasks.length) {
-        document.getElementById('board').innerHTML = '<p class="empty-state">' + esc(showArchived ? t('emptyArchive') : t('empty')) + '</p>';
+        document.getElementById('board').innerHTML = '<p class="empty-state">' + esc(t('empty')) + '</p>';
         return;
       }
       var map = {};
@@ -1134,7 +1119,7 @@
         var cards = list.map(function (task, index) {
           var status = viewStatus(task);
           var note = noteOf(task);
-          var move = showArchived ? '' :
+          var move =
             '<button type="button" class="capsule" data-action="up" data-id="' + task.id + '"' + (index === 0 ? ' disabled' : '') + '>' + esc(t('up')) + '</button>' +
             '<button type="button" class="capsule" data-action="down" data-id="' + task.id + '"' + (index === list.length - 1 ? ' disabled' : '') + '>' + esc(t('down')) + '</button>';
           return '<article class="job is-' + status + '" data-id="' + task.id + '" draggable="false">' +
@@ -1143,7 +1128,6 @@
             cardMeta(task, note) +
             '<div class="actions">' + move +
             '<button type="button" class="capsule" data-action="edit" data-id="' + task.id + '">' + esc(t('edit')) + '</button>' +
-            '<button type="button" class="capsule" data-action="archive" data-id="' + task.id + '">' + esc(showArchived ? t('unarchive') : t('archive')) + '</button>' +
             '</div></article>';
         }).join('');
         return '<section class="dept"><header class="dept-head"><h2>' + esc(name) + '</h2><b>' + list.length + ' ' + esc(t('projects')) + '</b></header><div class="dept-body">' + cards + '</div></section>';
@@ -1176,16 +1160,23 @@
       try { localStorage.setItem(LINK_KEY, JSON.stringify(data)); } catch (err) {}
       return data;
     }
-    function visibleTasks(list) {
-      return list.filter(function (task) {
-        return showArchived ? Number(task.is_archived) : !Number(task.is_archived);
+    function withoutArchive(list) {
+      return (list || []).map(function (task) {
+        if (!Number(task.is_archived)) return task;
+        var next = {};
+        for (var key in task) next[key] = task[key];
+        next.is_archived = 0;
+        return next;
       });
     }
     function applyData(data) {
-      allTasks = data.tasks || [];
-      tasks = visibleTasks(allTasks);
+      var incoming = data.tasks || [];
+      var hadArchived = incoming.some(function (task) { return Number(task.is_archived); });
+      allTasks = withoutArchive(incoming);
+      tasks = allTasks;
       counts = data.counts || {};
       lastUpdated = data.last_updated;
+      if (hadArchived) writeLink(allTasks, lastUpdated);
       paint();
     }
     function loadTasks() {
@@ -1195,7 +1186,7 @@
         else applyData(writeLink(SNAPSHOT.tasks, SNAPSHOT.last_updated));
         return Promise.resolve();
       }
-      var url = 'api.php?action=list' + (showArchived ? '&show_archived=1' : '');
+      var url = 'api.php?action=list';
       return api(url).then(function (data) {
         var rich = (data.tasks || []).some(function (task) { return task && task.trail; });
         if (rich) { applyData(writeLink(data.tasks, data.last_updated)); return; }
@@ -1244,10 +1235,7 @@
       applyData(writeLink(list, now));
     }
     function persistOrder() {
-      var kept = allTasks.filter(function (task) {
-        return showArchived ? !Number(task.is_archived) : Number(task.is_archived);
-      });
-      allTasks = showArchived ? kept.concat(tasks) : tasks.concat(kept);
+      allTasks = tasks.slice();
       writeLink(allTasks, Math.floor(Date.now() / 1000));
     }
     function resetAddForm(form) {
@@ -1324,14 +1312,12 @@
       if (!loggedIn) { openLogin(); return; }
       if (offline) {
         loggedIn = false;
-        showArchived = false;
         previewSession(false);
         paint();
         return;
       }
       api('login.php?action=logout', {}).finally(function () {
         loggedIn = false;
-        showArchived = false;
         previewSession(false);
         loadTasks();
       });
@@ -1367,12 +1353,6 @@
         }
         error.textContent = unreachable ? t('badLogin') : ((err && err.message) || t('fail'));
       });
-    });
-    document.getElementById('archiveToggle').addEventListener('click', function () {
-      if (!offline && !loggedIn) { openLogin(); return; }
-      showArchived = !showArchived;
-      if (offline) applyData({ tasks: allTasks, counts: counts, last_updated: lastUpdated });
-      else loadTasks();
     });
     function bindDraft(prefix) {
       document.getElementById(prefix + 'SubBtn').addEventListener('click', function () {
@@ -1445,35 +1425,6 @@
       if (action === 'edit') openEdit(id);
       else if (action === 'up') move(id, 'up');
       else if (action === 'down') move(id, 'down');
-      else if (action === 'archive') {
-        if (offline) {
-          var now = Math.floor(Date.now() / 1000);
-          allTasks = allTasks.map(function (task) {
-            if (Number(task.id) !== id) return task;
-            var next = {};
-            for (var key in task) next[key] = task[key];
-            next.is_archived = showArchived ? 0 : 1;
-            return next;
-          });
-          applyData(writeLink(allTasks, now));
-          return;
-        }
-        if (!requireLogin()) return;
-        button.disabled = true;
-        api('api.php?action=archive', { id: id }).then(function () {
-          allTasks = allTasks.map(function (task) {
-            if (Number(task.id) !== id) return task;
-            var next = {};
-            for (var key in task) next[key] = task[key];
-            next.is_archived = showArchived ? 0 : 1;
-            return next;
-          });
-          writeLink(allTasks, Math.floor(Date.now() / 1000));
-          return loadTasks();
-        }).catch(function (err) {
-          document.getElementById('addError').textContent = (err && err.message) || t('fail');
-        }).finally(function () { button.disabled = false; });
-      }
     });
     document.getElementById('editCancel').addEventListener('click', closeEdit);
     document.getElementById('editScrim').addEventListener('click', closeEdit);
@@ -1514,12 +1465,12 @@
       board.addEventListener('pointerdown', function (event) {
         var card = event.target.closest('.job');
         if (!card) return;
-        var mouse = event.pointerType === 'mouse' && !window.matchMedia('(max-width: 720px)').matches && !showArchived;
+        var mouse = event.pointerType === 'mouse' && !window.matchMedia('(max-width: 720px)').matches;
         card.setAttribute('draggable', mouse ? 'true' : 'false');
       });
       board.addEventListener('dragstart', function (event) {
         var card = event.target.closest('.job');
-        if (!card || showArchived) return;
+        if (!card) return;
         if (window.matchMedia('(max-width: 720px)').matches || event.pointerType === 'touch') { event.preventDefault(); return; }
         dragId = card.getAttribute('data-id');
         card.classList.add('dragging');
