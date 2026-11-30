@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#eef1f3" />
   <title>Symbion · 任务管理</title>
-  <script>document.documentElement.dataset.scheme=(new Date().getHours()>=6&&new Date().getHours()<18)?'day':'night'</script>
+  <script>(function(){var saved='';try{saved=localStorage.getItem('symbion-scheme')||''}catch(e){}var day=saved==='day'||(saved!=='night'&&new Date().getHours()>=6&&new Date().getHours()<18);document.documentElement.dataset.scheme=day?'day':'night';var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',day?'#eef1f3':'#000000')})()</script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <style>
     :root {
@@ -87,6 +87,11 @@
     .filter { padding: 1px 14px 0; }
     a.capsule, a.capsule:visited { color: #3c7a94; }
     .capsule:hover, .filter:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
+    .scheme-btn { width: 32px; padding: 0; }
+    .scheme-btn svg { display: block; width: 16px; height: 16px; }
+    .scheme-btn .moon { display: none; }
+    html[data-scheme="night"] .scheme-btn .sun { display: none; }
+    html[data-scheme="night"] .scheme-btn .moon { display: block; }
     .filter.is-on { background: #ebf5fa; box-shadow: inset 0 0 0 1px #3c7a94; }
     .capsule[disabled], .capsule[disabled]:hover { opacity: .4; cursor: default; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de; }
     html[data-scheme="night"] .capsule,
@@ -299,6 +304,10 @@
           </div>
           <a class="capsule" id="boardLink" href="https://lulu2467.github.io/symbion-task-board/">看板</a>
           <button type="button" class="capsule" id="sessionBtn">登录</button>
+          <button type="button" class="capsule scheme-btn" id="schemeBtn" aria-pressed="false" aria-label="切换到黑夜">
+            <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.1 3.1l1.2 1.2M11.7 11.7l1.2 1.2M12.9 3.1l-1.2 1.2M4.3 11.7l-1.2 1.2"/></svg>
+            <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 1.6a5.5 5.5 0 1 0 5.6 8.2A4.5 4.5 0 0 1 8.7 1.6z"/></svg>
+          </button>
           <button type="button" class="capsule" id="lang">EN</button>
         </div>
         <div class="find">
@@ -503,7 +512,9 @@
 
   <script>
     function applyScheme() {
-      var day = new Date().getHours() >= 6 && new Date().getHours() < 18;
+      var saved = '';
+      try { saved = localStorage.getItem('symbion-scheme') || ''; } catch (e) {}
+      var day = saved === 'day' || (saved !== 'night' && new Date().getHours() >= 6 && new Date().getHours() < 18);
       document.documentElement.dataset.scheme = day ? 'day' : 'night';
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', day ? '#eef1f3' : '#000000');
@@ -514,6 +525,7 @@
     var COPY = {
       zh: {
         title: '任务管理', updated: '最后更新', board: '看板', login: '登录', logout: '退出', lang: 'EN',
+        schemeNight: '切换到黑夜', schemeDay: '切换到白天',
         bannerIn: '还没登录。下面是正式任务，登录后才能新增、修改、排序和归档。',
         bannerOff: '这个预览连不上正式后台。这里的添加、修改和反馈，会写到这台浏览器里的项目进展。',
         add: '新增任务', titleZh: '任务名称（中文）', titleEn: '任务名称（英文，选填）',
@@ -541,6 +553,7 @@
       },
       en: {
         title: 'Task admin', updated: 'Updated', board: 'Board', login: 'Log in', logout: 'Log out', lang: '中文',
+        schemeNight: 'Switch to night', schemeDay: 'Switch to day',
         bannerIn: 'Not signed in. These are the live tasks. Sign in to add, edit, reorder, or archive.',
         bannerOff: 'This preview cannot reach the live admin. Adds, edits, and feedback update Project Progress in this browser.',
         add: 'New task', titleZh: 'Title (Chinese)', titleEn: 'Title (English, optional)',
@@ -1020,6 +1033,7 @@
       boardLink.textContent = t('board');
       if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') boardLink.href = 'index.html';
       document.getElementById('lang').textContent = t('lang');
+      paintScheme();
       document.getElementById('sessionBtn').textContent = loggedIn ? t('logout') : t('login');
       document.getElementById('addHeading').textContent = t('add');
       document.getElementById('addSubmit').textContent = t('submit');
@@ -1259,6 +1273,23 @@
     }
     document.getElementById('addStart').value = dateInput(null);
     document.getElementById('addStart').max = dateInput(null);
+    function paintScheme() {
+      var night = document.documentElement.dataset.scheme === 'night';
+      var btn = document.getElementById('schemeBtn');
+      btn.setAttribute('aria-label', night ? t('schemeDay') : t('schemeNight'));
+      btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    }
+    document.getElementById('schemeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.scheme === 'night' ? 'day' : 'night';
+      try { localStorage.setItem('symbion-scheme', next); } catch (err) {}
+      applyScheme();
+      paintScheme();
+    });
+    window.addEventListener('storage', function (event) {
+      if (event.key !== 'symbion-scheme') return;
+      applyScheme();
+      paintScheme();
+    });
     document.getElementById('lang').addEventListener('click', function () {
       lang = lang === 'zh' ? 'en' : 'zh';
       paint();
