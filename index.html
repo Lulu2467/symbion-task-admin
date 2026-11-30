@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#eef1f3" />
   <title>Symbion · 任务管理</title>
-  <script>document.documentElement.dataset.scheme=(new Date().getHours()>=6&&new Date().getHours()<18)?'day':'night'</script>
+  <script>(function(){var saved='';try{saved=localStorage.getItem('symbion-scheme')||''}catch(e){}var day=saved==='day'||(saved!=='night'&&new Date().getHours()>=6&&new Date().getHours()<18);document.documentElement.dataset.scheme=day?'day':'night';var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',day?'#eef1f3':'#000000')})()</script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <style>
     :root {
@@ -16,6 +16,8 @@
       --ink-3: #71777d;
       --line: #e6e8ec;
       --glow: #3c7a94;
+      --warn: #c0562a;
+      --warn-bg: #fdecea;
       --shadow: 0 8px 24px -16px rgba(24, 51, 71, .18);
       --ease: cubic-bezier(.2, .8, .2, 1);
       --font: Inter, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
@@ -27,6 +29,8 @@
       --ink-3: #a3a3a3;
       --line: rgba(255, 255, 255, .12);
       --glow: #ffffff;
+      --warn: #ffffff;
+      --warn-bg: rgba(255, 255, 255, .1);
       --shadow: 0 8px 24px -16px rgba(0, 0, 0, .7);
     }
     * { box-sizing: border-box; }
@@ -83,6 +87,11 @@
     .filter { padding: 1px 14px 0; }
     a.capsule, a.capsule:visited { color: #3c7a94; }
     .capsule:hover, .filter:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
+    .scheme-btn { width: 32px; padding: 0; }
+    .scheme-btn svg { display: block; width: 16px; height: 16px; }
+    .scheme-btn .moon { display: none; }
+    html[data-scheme="night"] .scheme-btn .sun { display: none; }
+    html[data-scheme="night"] .scheme-btn .moon { display: block; }
     .filter.is-on { background: #ebf5fa; box-shadow: inset 0 0 0 1px #3c7a94; }
     .capsule[disabled], .capsule[disabled]:hover { opacity: .4; cursor: default; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de; }
     html[data-scheme="night"] .capsule,
@@ -116,7 +125,7 @@
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
     .field.full { grid-column: 1 / -1; }
     .field label, .field-label { display: block; margin-bottom: 6px; color: var(--ink-2); font-size: 13px; font-weight: 500; }
-    input[type="text"], input[type="password"], input[type="date"], textarea {
+    input[type="text"], input[type="password"], input[type="date"], select, textarea {
       display: block; width: 100%; height: 32px; margin: 0; padding: 1px 16px 0; border: 0; border-radius: 999px;
       background: #fff; box-shadow: inset 0 0 0 1px #c5d4de; color: var(--ink);
       font: inherit; font-size: 13px; font-weight: 400; line-height: 1;
@@ -124,16 +133,59 @@
     }
     textarea { height: auto; min-height: 72px; padding: 10px 16px; border-radius: 12px; line-height: 1.45; resize: vertical; }
     input::placeholder, textarea::placeholder { color: var(--ink-2); }
-    input:hover, textarea:hover { box-shadow: inset 0 0 0 1px #9eb8c6; }
-    input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 1px #3c7a94; }
+    input:hover, select:hover, textarea:hover { box-shadow: inset 0 0 0 1px #9eb8c6; }
+    input:focus, select:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 1px #3c7a94; }
+    select { padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, #3c7a94 50%), linear-gradient(135deg, #3c7a94 50%, transparent 50%); background-position: calc(100% - 16px) 14px, calc(100% - 11px) 14px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
     html[data-scheme="night"] input[type="text"],
     html[data-scheme="night"] input[type="password"],
     html[data-scheme="night"] input[type="date"],
+    html[data-scheme="night"] select,
     html[data-scheme="night"] textarea {
-      background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
+      background-color: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
     }
-    html[data-scheme="night"] input:hover, html[data-scheme="night"] textarea:hover,
-    html[data-scheme="night"] input:focus, html[data-scheme="night"] textarea:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+    html[data-scheme="night"] select { background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); }
+    html[data-scheme="night"] input:hover, html[data-scheme="night"] select:hover, html[data-scheme="night"] textarea:hover,
+    html[data-scheme="night"] input:focus, html[data-scheme="night"] select:focus, html[data-scheme="night"] textarea:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+    .choice { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choice label {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 1px 14px 0; border-radius: 999px;
+      background: #fff; box-shadow: inset 0 0 0 1px #c5d4de; color: #3c7a94; font-weight: 600; cursor: pointer;
+    }
+    .choice input { position: absolute; opacity: 0; pointer-events: none; }
+    .choice label:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
+    .choice label:has(input:checked) { background: #ebf5fa; box-shadow: inset 0 0 0 1px #3c7a94; }
+    html[data-scheme="night"] .choice label { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+    html[data-scheme="night"] .choice label:hover,
+    html[data-scheme="night"] .choice label:has(input:checked) { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+    .result-line { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-weight: 650; }
+    .repeat { display: flex; flex-direction: column; }
+    .repeat-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .repeat-row .span-2 { grid-column: 1 / -1; }
+    .row-actions { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 8px 14px; }
+    .row-actions [data-remove] { margin-left: auto; }
+    .check { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--ink); font-weight: 600; cursor: pointer; }
+    .check input { width: 16px; height: 16px; margin: 0; accent-color: #3c7a94; }
+    .repeat-add { margin-top: 8px; }
+    .alert {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
+      color: var(--warn); font-weight: 600;
+    }
+    .alert strong, .sub-count b, .sub-count em { font-variant-numeric: tabular-nums; }
+    .hold { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 0 0; color: #3c7a94; font-weight: 600; }
+    html[data-scheme="night"] .hold { color: #fff; }
+    .hold strong { font-weight: 650; color: var(--ink); }
+    .sub-count {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(60, 122, 148, .14); color: var(--ink-2); font-weight: 500;
+    }
+    html[data-scheme="night"] .sub-count { border-top-color: rgba(255, 255, 255, .12); }
+    .sub-count b { color: var(--ink); font-size: 15px; font-weight: 650; }
+    .sub-count em { font-style: normal; color: var(--warn); font-weight: 650; }
     .hint { margin: 6px 0 0; color: var(--ink-2); }
     .status-radios { display: flex; flex-wrap: wrap; gap: 8px; }
     .status-radios label {
@@ -149,6 +201,8 @@
     html[data-scheme="night"] .status-radios label:has(input:checked) { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
     .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .form-msg { min-height: 1.2em; margin: 8px 0 0; color: #c0562a; }
+    .form-msg.is-ok { color: var(--glow); }
+    .alert span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .job { padding: 14px 12px; border-radius: 8px; background: #f4f8fa; }
     .job.dragging { opacity: .55; }
     html[data-scheme="night"] .job { background: rgba(255, 255, 255, .05); }
@@ -212,7 +266,8 @@
       .counts, .filters { width: auto; margin-left: 0; flex: none; justify-content: flex-start; overflow: visible; }
       .status-radios { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
       .status-radios::-webkit-scrollbar { display: none; }
-      .form-grid, .detail .form-grid { grid-template-columns: 1fr; }
+      .form-grid, .detail .form-grid, .repeat-row { grid-template-columns: 1fr; }
+      .repeat-row .span-2 { grid-column: auto; }
       .field.full { grid-column: auto; }
       body:has(.scrim) { overflow: hidden; }
       .detail {
@@ -249,6 +304,10 @@
           </div>
           <a class="capsule" id="boardLink" href="https://lulu2467.github.io/symbion-task-board/">看板</a>
           <button type="button" class="capsule" id="sessionBtn">登录</button>
+          <button type="button" class="capsule scheme-btn" id="schemeBtn" aria-pressed="false" aria-label="切换到黑夜">
+            <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.1 3.1l1.2 1.2M11.7 11.7l1.2 1.2M12.9 3.1l-1.2 1.2M4.3 11.7l-1.2 1.2"/></svg>
+            <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 1.6a5.5 5.5 0 1 0 5.6 8.2A4.5 4.5 0 0 1 8.7 1.6z"/></svg>
+          </button>
           <button type="button" class="capsule" id="lang">EN</button>
         </div>
         <div class="find">
@@ -273,12 +332,28 @@
               <input id="addTitleEn" name="title_en" type="text" maxlength="200" placeholder="e.g. Student account sync fix" />
             </div>
             <div class="field">
-              <label for="addOwner">负责人</label>
-              <input id="addOwner" name="owner_name" type="text" required maxlength="50" />
+              <label for="addPm">PM</label>
+              <input id="addPm" name="pm" type="text" required maxlength="50" />
+            </div>
+            <div class="field">
+              <label for="addDesigner">设计师</label>
+              <input id="addDesigner" name="designer" type="text" maxlength="50" />
+            </div>
+            <div class="field">
+              <label for="addEng">工程</label>
+              <input id="addEng" name="eng" type="text" maxlength="50" placeholder="具体的人，例如张三" />
+              <p class="hint" id="addEngHint">写下具体的人，老板才能去找他</p>
             </div>
             <div class="field">
               <label for="addDept">所属部门</label>
               <input id="addDept" name="owner_department" type="text" required maxlength="50" placeholder="研发 / 产品 / 运营…" />
+            </div>
+            <div class="field">
+              <span class="field-label" id="addHandedLabel">移交</span>
+              <div class="choice" id="addHanded">
+                <label><input type="radio" name="handed" value="0" checked /> <span>尚未移交工程</span></label>
+                <label><input type="radio" name="handed" value="1" /> <span>已移交工程</span></label>
+              </div>
             </div>
             <div class="field">
               <label for="addStart">开始日期</label>
@@ -286,13 +361,25 @@
               <p class="hint" id="startHint">默认今天，也可以选过去的日期</p>
             </div>
             <div class="field full">
-              <span class="field-label">状态</span>
-              <div class="status-radios">
+              <span class="field-label" id="addStatusLabel">状态</span>
+              <div class="status-radios" id="addStatus">
                 <label class="is-pending"><input type="radio" name="status" value="pending" checked /> <i class="dot"></i><span>待启动</span></label>
                 <label class="is-running"><input type="radio" name="status" value="running" /> <i class="dot"></i><span>进行中</span></label>
-                <label class="is-blocked"><input type="radio" name="status" value="blocked" /> <i class="dot"></i><span>阻塞</span></label>
                 <label class="is-done"><input type="radio" name="status" value="done" /> <i class="dot"></i><span>已完成</span></label>
               </div>
+              <span class="field-label" id="addResultLabel">看板上显示为</span>
+              <p class="result-line is-pending" id="addResult"><i class="dot"></i><span>待启动</span></p>
+              <p class="hint" id="addResultHint">有未解决沟通，或小任务卡住，看板上就会显示为阻塞。已完成优先。</p>
+            </div>
+            <div class="field full">
+              <span class="field-label" id="addSubsLabel">小任务</span>
+              <div class="repeat" id="addSubs"></div>
+              <button type="button" class="filter repeat-add" id="addSubBtn">添加小任务</button>
+            </div>
+            <div class="field full">
+              <span class="field-label" id="addCommsLabel">沟通</span>
+              <div class="repeat" id="addComms"></div>
+              <button type="button" class="filter repeat-add" id="addCommBtn">添加沟通</button>
             </div>
             <div class="field full">
               <label for="addNote">最新备注（中文）</label>
@@ -357,25 +444,53 @@
             <input id="editTitleEn" type="text" maxlength="200" />
           </div>
           <div class="field">
-            <label for="editOwner">负责人</label>
-            <input id="editOwner" type="text" required maxlength="50" />
+            <label for="editPm">PM</label>
+            <input id="editPm" type="text" required maxlength="50" />
+          </div>
+          <div class="field">
+            <label for="editDesigner">设计师</label>
+            <input id="editDesigner" type="text" maxlength="50" />
+          </div>
+          <div class="field">
+            <label for="editEng">工程</label>
+            <input id="editEng" type="text" maxlength="50" placeholder="具体的人，例如张三" />
+            <p class="hint" id="editEngHint">写下具体的人，老板才能去找他</p>
           </div>
           <div class="field">
             <label for="editDept">所属部门</label>
             <input id="editDept" type="text" required maxlength="50" />
           </div>
           <div class="field">
+            <span class="field-label" id="editHandedLabel">移交</span>
+            <div class="choice" id="editHanded">
+              <label><input type="radio" name="edit_handed" value="0" checked /> <span>尚未移交工程</span></label>
+              <label><input type="radio" name="edit_handed" value="1" /> <span>已移交工程</span></label>
+            </div>
+          </div>
+          <div class="field">
             <label for="editStart">开始日期</label>
             <input id="editStart" type="date" required />
           </div>
           <div class="field full">
-            <span class="field-label">状态</span>
+            <span class="field-label" id="editStatusLabel">状态</span>
             <div class="status-radios" id="editStatus">
               <label class="is-pending"><input type="radio" name="edit_status" value="pending" /> <i class="dot"></i><span>待启动</span></label>
               <label class="is-running"><input type="radio" name="edit_status" value="running" /> <i class="dot"></i><span>进行中</span></label>
-              <label class="is-blocked"><input type="radio" name="edit_status" value="blocked" /> <i class="dot"></i><span>阻塞</span></label>
               <label class="is-done"><input type="radio" name="edit_status" value="done" /> <i class="dot"></i><span>已完成</span></label>
             </div>
+            <span class="field-label" id="editResultLabel">看板上显示为</span>
+            <p class="result-line is-pending" id="editResult"><i class="dot"></i><span>待启动</span></p>
+            <p class="hint" id="editResultHint">有未解决沟通，或小任务卡住，看板上就会显示为阻塞。已完成优先。</p>
+          </div>
+          <div class="field full">
+            <span class="field-label" id="editSubsLabel">小任务</span>
+            <div class="repeat" id="editSubs"></div>
+            <button type="button" class="filter repeat-add" id="editSubBtn">添加小任务</button>
+          </div>
+          <div class="field full">
+            <span class="field-label" id="editCommsLabel">沟通</span>
+            <div class="repeat" id="editComms"></div>
+            <button type="button" class="filter repeat-add" id="editCommBtn">添加沟通</button>
           </div>
           <div class="field full">
             <label for="editNote">最新备注（中文）</label>
@@ -397,7 +512,9 @@
 
   <script>
     function applyScheme() {
-      var day = new Date().getHours() >= 6 && new Date().getHours() < 18;
+      var saved = '';
+      try { saved = localStorage.getItem('symbion-scheme') || ''; } catch (e) {}
+      var day = saved === 'day' || (saved !== 'night' && new Date().getHours() >= 6 && new Date().getHours() < 18);
       document.documentElement.dataset.scheme = day ? 'day' : 'night';
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', day ? '#eef1f3' : '#000000');
@@ -408,40 +525,77 @@
     var COPY = {
       zh: {
         title: '任务管理', updated: '最后更新', board: '看板', login: '登录', logout: '退出', lang: 'EN',
+        schemeNight: '切换到黑夜', schemeDay: '切换到白天',
         bannerIn: '还没登录。下面是正式任务，登录后才能新增、修改、排序和归档。',
-        bannerOff: '这个预览连不上正式后台。登录和保存要在本机的管理页里做。',
+        bannerOff: '这个预览连不上正式后台。可以用预览账号登录，添加和修改会写到这台浏览器里的项目进展。',
+        bannerLocal: '预览账号已登录。添加和修改会写到这台浏览器里的项目进展。',
+        badLogin: '账号或密码不对',
         add: '新增任务', titleZh: '任务名称（中文）', titleEn: '任务名称（英文，选填）',
         owner: '负责人', dept: '所属部门', start: '开始日期', startHint: '默认今天，也可以选过去的日期',
         status: '状态', note: '最新备注（中文）', noteEn: '最新备注（英文，选填）',
         submit: '提交任务', archiveView: '查看归档', backLive: '返回进行中',
         pending: '待启动', running: '进行中', blocked: '阻塞', done: '已完成',
-        held: '已历时', still: '仍在手中', edit: '编辑', archive: '归档', unarchive: '取消归档',
+        held: '已历时', heldFor: '已待', holding: '现在在', still: '仍在手中', edit: '编辑', archive: '归档', unarchive: '取消归档',
         up: '上移', down: '下移', empty: '还没有任务', emptyArchive: '没有归档',
         loginTitle: '管理员登录', user: '账号', pass: '密码', cancel: '取消', save: '保存',
         editTitle: '编辑任务', unknownDept: '未写部门', projects: '个任务', fail: '没有保存',
-        phTitle: '例如：学生账号同步问题修复', phDept: '研发 / 产品 / 运营…', phNote: '选填，只保留最新一条'
+        pm: 'PM', designer: '设计师', eng: '工程', handoff: '移交',
+        notHanded: '尚未移交工程', handedTo: '已移交工程',
+        shownAs: '看板上显示为', resultHint: '有未解决反馈，或小项目还没做完，看板上就会显示为阻塞。已完成优先。',
+        subs: '小项目', addSub: '添加小项目', comms: '反馈', addComm: '添加反馈',
+        remove: '移除', stuck: '还没做完', openComm: '未解决', late: '工程拖欠', problem: '问题',
+        engHint: '写下具体的人，老板才能去找他', phEng: '具体的人，例如张三',
+        savedLocal: '已对应到项目进展',
+        unresolved: '移交沟通仍未解决', times: '次', who: '在手的人',
+        phTitle: '例如：学生账号同步问题修复', phTitleEn: '例如：Student account sync fix',
+        phDept: '研发 / 产品 / 运营…', phNote: '选填，只保留最新一条', phNoteEn: '选填，英文备注',
+        phSub: '小项目名称', phSubEn: 'English title', phComm: '工程拖欠了什么，或卡在哪里', phCommEn: 'English feedback',
+        needPm: '先填写 PM', needEng: '已移交工程时，要填写工程是谁',
+        needSub: '小项目要有中文名称', needComm: '反馈要有中文内容'
       },
       en: {
         title: 'Task admin', updated: 'Updated', board: 'Board', login: 'Log in', logout: 'Log out', lang: '中文',
+        schemeNight: 'Switch to night', schemeDay: 'Switch to day',
         bannerIn: 'Not signed in. These are the live tasks. Sign in to add, edit, reorder, or archive.',
-        bannerOff: 'This preview cannot reach the live admin. Sign in from the local admin page to save.',
+        bannerOff: 'This preview cannot reach the live admin. Sign in with the preview account. Adds and edits update Project Progress in this browser.',
+        bannerLocal: 'Preview account signed in. Adds and edits update Project Progress in this browser.',
+        badLogin: 'Account or password is wrong',
         add: 'New task', titleZh: 'Title (Chinese)', titleEn: 'Title (English, optional)',
         owner: 'Owner', dept: 'Department', start: 'Start date', startHint: 'Today by default. Past dates are allowed.',
         status: 'Status', note: 'Latest note (Chinese)', noteEn: 'Latest note (English, optional)',
         submit: 'Add task', archiveView: 'Archived', backLive: 'Back to active',
         pending: 'Pending', running: 'Running', blocked: 'Blocked', done: 'Done',
-        held: 'Elapsed', still: 'Still open', edit: 'Edit', archive: 'Archive', unarchive: 'Unarchive',
+        held: 'Elapsed', heldFor: 'Held', holding: 'Holding', still: 'Still open', edit: 'Edit', archive: 'Archive', unarchive: 'Unarchive',
         up: 'Up', down: 'Down', empty: 'No tasks yet', emptyArchive: 'No archived tasks',
         loginTitle: 'Admin sign in', user: 'Account', pass: 'Password', cancel: 'Cancel', save: 'Save',
         editTitle: 'Edit task', unknownDept: 'No department', projects: 'tasks', fail: 'Not saved',
-        phTitle: 'e.g. Student account sync fix', phDept: 'Engineering / Product / Ops…', phNote: 'Optional. Only the latest note is kept.'
+        pm: 'PM', designer: 'Design', eng: 'Engineering', handoff: 'Handoff',
+        notHanded: 'Not handed to engineering yet', handedTo: 'Handed to engineering',
+        shownAs: 'Board shows', resultHint: 'Unresolved feedback, or an open small project, shows as Blocked. Done wins.',
+        subs: 'Small projects', addSub: 'Add small project', comms: 'Feedback', addComm: 'Add feedback',
+        remove: 'Remove', stuck: 'Still open', openComm: 'Unresolved', late: 'Engineering delay', problem: 'Problem',
+        engHint: 'Write the person by name, so the lead can find them.', phEng: 'A person, e.g. Zhang San',
+        savedLocal: 'Project Progress now matches',
+        unresolved: 'Follow-ups still unresolved', times: '×', who: 'Who holds it',
+        phTitle: 'e.g. Student account sync fix', phTitleEn: 'e.g. Student account sync fix',
+        phDept: 'Engineering / Product / Ops…', phNote: 'Optional. Only the latest note is kept.', phNoteEn: 'Optional English note',
+        phSub: 'Small project', phSubEn: 'English title', phComm: 'What engineering still owes, or where it is stuck', phCommEn: 'English feedback',
+        needPm: 'Add a PM first', needEng: 'Name engineering when the work has been handed over',
+        needSub: 'A small project needs a Chinese title', needComm: 'Feedback needs Chinese text'
       }
     };
-    var SNAPSHOT = {"ok":true,"tasks":[{"id":3,"title":"任务001","title_en":"Task 001","owner_name":"武兆钦","owner_department":"武汉办公室","status":"running","created_at":1795974501,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":1},{"id":4,"title":"任务002","title_en":"Task002","owner_name":"陈锦","owner_department":"武汉办公室","status":"running","created_at":1795974521,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":2},{"id":5,"title":"任务003","title_en":"Task 003","owner_name":"杨心玥","owner_department":"武汉办公室","status":"running","created_at":1795974539,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":3}],"last_updated":1796018977,"counts":{"pending":0,"running":3,"blocked":0,"done":0}};
+    var SNAPSHOT = {"ok":true,"last_updated":1796018977,"counts":{"pending":0,"running":1,"blocked":2,"done":0},"tasks":[
+      {"id":3,"title":"Cosmo 召唤入口联调","title_en":"Cosmo summon entry integration","owner_name":"工程侧","owner_department":"武汉办公室","status":"running","created_at":1795974501,"last_note":"工程回「下午看」，但包还没出；设计稿已定稿。","last_note_en":"Eng said they would look this afternoon; build still missing. Design is final.","updated_at":1796018977,"is_archived":0,"sort_order":1,"trail":{"pm":"武兆钦","designer":"杨心玥","eng":"工程侧","handed":true,"unresolved_comms":3,"events":[{"type":"hold","at":1795974501,"actor":"武兆钦","role":"PM","action":"写清召唤入口验收点：点击热区、加载态、失败重试","action_en":"Wrote acceptance: hit area, loading, retry"},{"type":"hold","at":1795978000,"actor":"杨心玥","role":"设计师","action":"补齐暗色态按钮与错误提示视觉","action_en":"Finished dark-mode button and error visuals"},{"type":"handoff","at":1795981200,"actor":"武兆钦","role":"PM","to":"工程侧","to_role":"工程","action":"交工程联调，附 Figma 与验收清单","action_en":"Handed to eng with Figma and checklist"},{"type":"comm","at":1795992000,"actor":"武兆钦","role":"PM","action":"群里问进度：失败重试还没接上，工程说下午看","action_en":"Asked in chat: retry still missing; eng said afternoon"},{"type":"comm","at":1796002800,"actor":"武兆钦","role":"PM","action":"二次催：测试包未出，阻塞设计走查","action_en":"Second nudge: no build, blocking design QA"},{"type":"comm","at":1796013600,"actor":"武兆钦","role":"PM","action":"三次催：今天必须给可点包，否则明日评审延期","action_en":"Third nudge: need a clickable build today or review slips","late":true}]},"subtasks":[{"title":"召唤按钮热区与加载态","title_en":"Summon hit area & loading","owner":"工程侧","role":"工程","status":"blocked","started_at":1795981200,"stuck":true,"note":"点击后没有加载态，热区比视觉小一圈。工程说下午看，包还没出。","note_en":"No loading state; hit area smaller than the visual. Eng said afternoon; no build yet."},{"title":"失败重试与错误文案","title_en":"Retry & error copy","owner":"工程侧","role":"工程","status":"pending","started_at":1795981200,"stuck":true,"note":"失败后只能关页面重进。文案还是系统默认。","note_en":"Failure only recovers by reopening. Copy is still the system default."},{"title":"暗色态按钮视觉","title_en":"Dark-mode button visuals","owner":"杨心玥","role":"设计师","status":"done","started_at":1795978000,"stuck":false,"note":"暗色按钮、错误提示已定稿，已挂到 Figma。","note_en":"Dark button and error visuals are final and on the Figma."},{"title":"验收清单与走查","title_en":"Acceptance checklist","owner":"武兆钦","role":"PM","status":"running","started_at":1796002800,"stuck":false,"note":"清单已写好。等工程出包后走查热区和重试。","note_en":"Checklist is written. QA of hit area and retry waits on the build."}]},
+      {"id":4,"title":"官网中文站日夜切换验收","title_en":"Chinese site day/night switch QA","owner_name":"工程侧","owner_department":"武汉办公室","status":"running","created_at":1795974521,"last_note":"白天配色已过；黑夜对比度工程还没改。","last_note_en":"Day palette signed off; night contrast still not patched.","updated_at":1796018977,"is_archived":0,"sort_order":2,"trail":{"pm":"陈锦","designer":"杨心玥","eng":"工程侧","handed":true,"unresolved_comms":1,"events":[{"type":"hold","at":1795974521,"actor":"陈锦","role":"PM","action":"排期日夜切换验收，锁定对比度标准","action_en":"Scheduled day/night QA with contrast bar"},{"type":"hold","at":1795979000,"actor":"杨心玥","role":"设计师","action":"标出黑夜正文与描边不够对比的位置","action_en":"Marked night text/border contrast fails"},{"type":"handoff","at":1795984800,"actor":"陈锦","role":"PM","to":"工程侧","to_role":"工程","action":"交工程改 token，白天已签收","action_en":"Handed token fixes; day signed off"},{"type":"comm","at":1796010000,"actor":"陈锦","role":"PM","action":"催一次：黑夜 #8b9198 正文仍未提亮，截图已发群","action_en":"One nudge: night body #8b9198 still too dim; shot in chat","late":true}]},"subtasks":[{"title":"白天配色 token 签收","title_en":"Day palette token sign-off","owner":"陈锦","role":"PM","status":"done","started_at":1795974521,"stuck":false,"note":"白天正文、按钮、描边已按规范签收。","note_en":"Day text, buttons, and borders signed off against the spec."},{"title":"黑夜正文对比度提亮","title_en":"Night body contrast lift","owner":"工程侧","role":"工程","status":"blocked","started_at":1795984800,"stuck":true,"note":"黑夜正文仍是 #8b9198，对比不够。截图已发群，工程未改。","note_en":"Night body is still #8b9198. Shot is in the chat; eng has not patched it."},{"title":"描边与分割线标注","title_en":"Border & divider callouts","owner":"杨心玥","role":"设计师","status":"done","started_at":1795979000,"stuck":false,"note":"黑夜描边和分割线位置已标在稿上。","note_en":"Night borders and dividers are marked on the file."}]},
+      {"id":5,"title":"Research Hub 列表筛选视觉","title_en":"Research Hub filter visual","owner_name":"杨心玥","owner_department":"武汉办公室","status":"running","created_at":1795974539,"last_note":"筛选条间距和空态文案还在改，明早给 PM 过一眼再交工程。","last_note_en":"Filter spacing and empty copy still in progress; PM review tomorrow before eng.","updated_at":1796018977,"is_archived":0,"sort_order":3,"trail":{"pm":"陈锦","designer":"杨心玥","eng":"","handed":false,"unresolved_comms":0,"events":[{"type":"hold","at":1795974539,"actor":"杨心玥","role":"设计师","action":"在改筛选条间距与空态文案，未交工程","action_en":"Tweaking filter spacing and empty copy; not handed yet"},{"type":"hold","at":1796000400,"actor":"陈锦","role":"PM","action":"约明早过一眼视觉，通过后再移交工程","action_en":"PM review tomorrow morning, then hand to eng"}]},"subtasks":[{"title":"筛选条间距","title_en":"Filter bar spacing","owner":"杨心玥","role":"设计师","status":"running","started_at":1795974539,"stuck":false,"note":"筛选项之间还是太挤，正在把间距收到 8。","note_en":"Filters are still tight; spacing is being pulled to 8."},{"title":"空态文案","title_en":"Empty-state copy","owner":"杨心玥","role":"设计师","status":"running","started_at":1796000400,"stuck":false,"note":"空态现在写「暂无」，准备改成说明下一步可以做什么。","note_en":"Empty state says none; rewriting it to say what to do next."},{"title":"PM 过一眼后再交工程","title_en":"PM review before eng handoff","owner":"陈锦","role":"PM","status":"pending","started_at":1796000400,"stuck":false,"note":"明早过一眼间距和空态，通过后再移交工程。","note_en":"Morning review of spacing and empty copy, then hand to eng."}]}
+    ]};
     var lang = 'zh';
+    var LINK_KEY = 'symbion-task-link-v1';
     var tasks = [];
+    var allTasks = [];
     var counts = {};
     var lastUpdated = null;
+    var SESSION_KEY = 'symbion-admin-session';
     var loggedIn = false;
     var offline = false;
     var showArchived = false;
@@ -488,6 +642,329 @@
     function deptOf(task) {
       return String(task.owner_department || '').trim() || t('unknownDept');
     }
+
+    var ROLES = ['PM', '设计师', '工程'];
+    function roleKey(role) {
+      if (role === '设计师') return 'designer';
+      if (role === '工程') return 'eng';
+      return 'pm';
+    }
+    function trailOf(task) {
+      var raw = task && task.trail;
+      if (!raw) return { pm: '', designer: '', eng: '', handed: false, unresolved_comms: 0, events: [], empty: true };
+      var events = raw.events || [];
+      var comms = events.filter(function (ev) { return ev.type === 'comm'; });
+      var unresolved = comms.length
+        ? comms.filter(function (ev) { return !ev.resolved; }).length
+        : (Number(raw.unresolved_comms) || 0);
+      var hasStory = !!(raw.pm || raw.designer || raw.eng || raw.handed || events.length || (task.subtasks && task.subtasks.length));
+      return {
+        pm: raw.pm || '',
+        designer: raw.designer || '',
+        eng: raw.eng || '',
+        handed: !!raw.handed,
+        unresolved_comms: unresolved,
+        events: events,
+        empty: !hasStory
+      };
+    }
+    function subsOf(task) { return (task && task.subtasks) || []; }
+    function viewStatus(task) {
+      var trail = trailOf(task);
+      var subs = subsOf(task);
+      var stuck = subs.some(function (sub) { return sub.status === 'blocked' || sub.stuck; });
+      if (task.status === 'done') return 'done';
+      if (task.status === 'blocked' || stuck || trail.unresolved_comms > 0) return 'blocked';
+      if (task.status === 'running' || subs.some(function (sub) { return sub.status === 'running'; })) return 'running';
+      return task.status || 'pending';
+    }
+    function problemOf(task) {
+      var events = (trailOf(task).events || []).filter(function (ev) { return ev.type === 'comm' && !ev.resolved && ev.action; });
+      var late = events.filter(function (ev) { return ev.late; });
+      var pick = late.length ? late : events;
+      if (pick.length) return { late: !!pick[pick.length - 1].late, text: pick[pick.length - 1].action };
+      var subs = subsOf(task).filter(function (sub) { return (sub.stuck || sub.status === 'blocked') && (sub.note || sub.title); });
+      if (subs.length) return { late: true, text: subs[0].note || subs[0].title };
+      return null;
+    }
+    function holderOf(task) {
+      var trail = trailOf(task);
+      var since = Number(task.created_at || 0);
+      if (trail.handed) {
+        (trail.events || []).forEach(function (ev) {
+          if (ev.type === 'handoff' && Number(ev.at) > since) since = Number(ev.at);
+        });
+        return { name: trail.eng || task.owner_name || '—', since: since };
+      }
+      if (!trail.empty) return { name: task.owner_name || trail.designer || trail.pm || '—', since: since };
+      return { name: task.owner_name || '—', since: since };
+    }
+    function derivedCounts(list) {
+      var next = { pending: 0, running: 0, blocked: 0, done: 0 };
+      (list || []).forEach(function (task) {
+        var key = viewStatus(task);
+        next[key] = (next[key] || 0) + 1;
+      });
+      return next;
+    }
+    function baseStatus(status) {
+      if (status === 'pending' || status === 'running' || status === 'done') return status;
+      return 'running';
+    }
+    function statusOptions(selected) {
+      return ['pending', 'running', 'blocked', 'done'].map(function (key) {
+        return '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + esc(t(key)) + '</option>';
+      }).join('');
+    }
+    function roleOptions(selected) {
+      return ROLES.map(function (role) {
+        return '<option value="' + role + '"' + (role === selected ? ' selected' : '') + '>' + esc(t(roleKey(role))) + '</option>';
+      }).join('');
+    }
+    function subRow(item) {
+      item = item || {};
+      var status = item.status || 'pending';
+      return '<div class="repeat-row" data-started="' + esc(item.started_at || '') + '">' +
+        '<input data-k="title" type="text" maxlength="200" value="' + esc(item.title || '') + '" placeholder="' + esc(t('phSub')) + '" />' +
+        '<input data-k="title_en" type="text" maxlength="200" value="' + esc(item.title_en || '') + '" placeholder="' + esc(t('phSubEn')) + '" />' +
+        '<input data-k="owner" type="text" maxlength="50" value="' + esc(item.owner || '') + '" placeholder="' + esc(t('who')) + '" />' +
+        '<select data-k="role">' + roleOptions(item.role || '工程') + '</select>' +
+        '<select data-k="status">' + statusOptions(status) + '</select>' +
+        '<input data-k="note" class="span-2" type="text" maxlength="1000" value="' + esc(item.note || '') + '" placeholder="' + esc(t('phComm')) + '" />' +
+        '<input data-k="note_en" class="span-2" type="text" maxlength="1000" value="' + esc(item.note_en || '') + '" placeholder="' + esc(t('noteEn')) + '" />' +
+        '<div class="row-actions span-2"><label class="check"><input data-k="stuck" type="checkbox"' + (item.stuck || status === 'blocked' ? ' checked' : '') + ' /> <span data-copy="stuck">' + esc(t('stuck')) + '</span></label>' +
+        '<button type="button" class="filter" data-remove="1">' + esc(t('remove')) + '</button></div></div>';
+    }
+    function commRow(item) {
+      item = item || {};
+      return '<div class="repeat-row" data-at="' + esc(item.at || '') + '" data-actor="' + esc(item.actor || '') + '" data-role="' + esc(item.role || 'PM') + '">' +
+        '<input data-k="action" class="span-2" type="text" maxlength="1000" value="' + esc(item.action || '') + '" placeholder="' + esc(t('phComm')) + '" />' +
+        '<input data-k="action_en" class="span-2" type="text" maxlength="1000" value="' + esc(item.action_en || '') + '" placeholder="' + esc(t('phCommEn')) + '" />' +
+        '<div class="row-actions span-2"><label class="check"><input data-k="open" type="checkbox"' + (item.resolved ? '' : ' checked') + ' /> <span data-copy="openComm">' + esc(t('openComm')) + '</span></label>' +
+        '<label class="check"><input data-k="late" type="checkbox"' + (item.late ? ' checked' : '') + ' /> <span data-copy="late">' + esc(t('late')) + '</span></label>' +
+        '<button type="button" class="filter" data-remove="1">' + esc(t('remove')) + '</button></div></div>';
+    }
+    function fillRows(rootId, kind, list) {
+      var root = document.getElementById(rootId);
+      var render = kind === 'sub' ? subRow : commRow;
+      root.innerHTML = (list || []).map(render).join('');
+    }
+    function readValue(row, key) {
+      var node = row.querySelector('[data-k="' + key + '"]');
+      if (!node) return '';
+      if (node.type === 'checkbox') return node.checked;
+      return String(node.value || '').trim();
+    }
+    function readSubs(rootId) {
+      var rows = document.querySelectorAll('#' + rootId + ' .repeat-row');
+      var list = [];
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var title = readValue(row, 'title');
+        if (!title && !readValue(row, 'title_en') && !readValue(row, 'owner') && !readValue(row, 'note') && !readValue(row, 'note_en')) continue;
+        var status = readValue(row, 'status') || 'pending';
+        list.push({
+          title: title,
+          title_en: readValue(row, 'title_en'),
+          owner: readValue(row, 'owner'),
+          role: readValue(row, 'role') || '工程',
+          status: status,
+          stuck: !!readValue(row, 'stuck') || status === 'blocked',
+          note: readValue(row, 'note'),
+          note_en: readValue(row, 'note_en'),
+          started_at: Number(row.getAttribute('data-started')) || Math.floor(Date.now() / 1000)
+        });
+      }
+      return list;
+    }
+    function readComms(rootId) {
+      var rows = document.querySelectorAll('#' + rootId + ' .repeat-row');
+      var list = [];
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var action = readValue(row, 'action');
+        var actionEn = readValue(row, 'action_en');
+        if (!action && !actionEn) continue;
+        list.push({
+          type: 'comm',
+          at: Number(row.getAttribute('data-at')) || Math.floor(Date.now() / 1000),
+          actor: row.getAttribute('data-actor') || '',
+          role: row.getAttribute('data-role') || 'PM',
+          action: action,
+          action_en: actionEn,
+          late: !!readValue(row, 'late'),
+          resolved: !readValue(row, 'late') && !readValue(row, 'open')
+        });
+      }
+      return list;
+    }
+    function repeaterError(rootId, kind) {
+      var rows = document.querySelectorAll('#' + rootId + ' .repeat-row');
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (kind === 'sub') {
+          var title = readValue(row, 'title');
+          var any = title || readValue(row, 'title_en') || readValue(row, 'owner') || readValue(row, 'note') || readValue(row, 'note_en');
+          if (any && !title) return t('needSub');
+        } else {
+          var action = readValue(row, 'action');
+          if ((action || readValue(row, 'action_en')) && !action) return t('needComm');
+        }
+      }
+      return '';
+    }
+    function draftFrom(prefix) {
+      var handedInput = document.querySelector('#' + prefix + 'Handed input:checked');
+      var statusInput = document.querySelector('#' + prefix + 'Status input:checked');
+      var subs = readSubs(prefix + 'Subs');
+      var comms = readComms(prefix + 'Comms');
+      var base = statusInput ? statusInput.value : 'pending';
+      var unresolved = comms.filter(function (ev) { return !ev.resolved; }).length;
+      var stuck = subs.some(function (sub) { return sub.stuck || sub.status === 'blocked'; });
+      var view = base === 'done' ? 'done' : (stuck || unresolved > 0 ? 'blocked' : (base === 'running' || subs.some(function (sub) { return sub.status === 'running'; }) ? 'running' : base));
+      return {
+        pm: document.getElementById(prefix + 'Pm').value.trim(),
+        designer: document.getElementById(prefix + 'Designer').value.trim(),
+        eng: document.getElementById(prefix + 'Eng').value.trim(),
+        handed: !!(handedInput && handedInput.value === '1'),
+        base: base,
+        view: view,
+        subs: subs,
+        comms: comms,
+        unresolved: unresolved
+      };
+    }
+    function paintResult(prefix) {
+      var draft = draftFrom(prefix);
+      var line = document.getElementById(prefix + 'Result');
+      line.className = 'result-line is-' + draft.view;
+      line.querySelector('span').textContent = t(draft.view);
+    }
+    function localizeRows() {
+      document.querySelectorAll('[data-copy]').forEach(function (node) {
+        node.textContent = t(node.getAttribute('data-copy'));
+      });
+      document.querySelectorAll('[data-remove]').forEach(function (node) {
+        node.textContent = t('remove');
+      });
+      document.querySelectorAll('select[data-k="status"] option').forEach(function (opt) {
+        opt.textContent = t(opt.value);
+      });
+      document.querySelectorAll('select[data-k="role"] option').forEach(function (opt) {
+        opt.textContent = t(roleKey(opt.value));
+      });
+      var placeholders = {
+        title: 'phSub', title_en: 'phSubEn', owner: 'who', note: 'phComm', note_en: 'phCommEn', action: 'phComm', action_en: 'phCommEn'
+      };
+      Object.keys(placeholders).forEach(function (key) {
+        document.querySelectorAll('[data-k="' + key + '"]').forEach(function (node) {
+          node.placeholder = t(placeholders[key]);
+        });
+      });
+    }
+    function setHandedLabels() {
+      ['add', 'edit'].forEach(function (prefix) {
+        var labels = document.querySelectorAll('#' + prefix + 'Handed label span');
+        labels[0].textContent = t('notHanded');
+        labels[1].textContent = t('handedTo');
+      });
+    }
+    function buildRecord(prefix, existing) {
+      var problem = repeaterError(prefix + 'Subs', 'sub') || repeaterError(prefix + 'Comms', 'comm');
+      var draft = draftFrom(prefix);
+      if (!problem && !draft.pm) problem = t('needPm');
+      if (!problem && draft.handed && !draft.eng) problem = t('needEng');
+      var previous = (existing && existing.trail && existing.trail.events) || [];
+      var kept = previous.filter(function (ev) { return ev.type !== 'comm' && ev.type !== 'handoff'; });
+      var handoff = previous.filter(function (ev) { return ev.type === 'handoff'; });
+      var comms = draft.comms.map(function (ev) {
+        return {
+          type: 'comm',
+          at: ev.at,
+          actor: ev.actor || draft.pm || '—',
+          role: ev.role || 'PM',
+          action: ev.action,
+          action_en: ev.action_en,
+          resolved: !!ev.resolved,
+          late: !!ev.late
+        };
+      });
+      var events = kept.concat(comms);
+      if (draft.handed) {
+        var prev = handoff.length ? handoff[handoff.length - 1] : null;
+        events.push(prev ? {
+          type: 'handoff',
+          at: prev.at,
+          actor: prev.actor || draft.pm || '—',
+          role: prev.role || 'PM',
+          to: draft.eng,
+          to_role: '工程',
+          action: prev.action || '交工程',
+          action_en: prev.action_en || 'Handed to engineering'
+        } : {
+          type: 'handoff',
+          at: Math.floor(Date.now() / 1000),
+          actor: draft.pm || '—',
+          role: 'PM',
+          to: draft.eng,
+          to_role: '工程',
+          action: '交工程',
+          action_en: 'Handed to engineering'
+        });
+      }
+      var owner = draft.handed ? (draft.eng || draft.designer || draft.pm) : (draft.designer || draft.pm || draft.eng);
+      return {
+        error: problem,
+        body: {
+          owner_name: owner,
+          status: draft.base,
+          trail: {
+            pm: draft.pm,
+            designer: draft.designer,
+            eng: draft.eng,
+            handed: draft.handed,
+            unresolved_comms: draft.unresolved,
+            events: events
+          },
+          subtasks: draft.subs
+        }
+      };
+    }
+    function cardMeta(task, note) {
+      var trail = trailOf(task);
+      if (trail.empty) {
+        return '<p class="roles"><span>' + esc(t('owner')) + ' <b>' + esc(task.owner_name || '—') + '</b></span>' +
+          '<span>' + esc(t('held')) + ' <b>' + esc(duration(task.created_at)) + '</b></span></p>' +
+          '<span class="did">' + esc(stamp(task.created_at)) + ' → ' + esc(t('still')) + '</span>' +
+          (note ? '<span class="did">' + esc(note) + '</span>' : '');
+      }
+      var holder = holderOf(task);
+      var subs = subsOf(task);
+      var bits = '';
+      if (trail.pm) bits += '<span>' + esc(t('pm')) + ' <b>' + esc(trail.pm) + '</b></span>';
+      if (trail.designer) bits += '<span>' + esc(t('designer')) + ' <b>' + esc(trail.designer) + '</b></span>';
+      bits += '<span>' + (trail.handed
+        ? esc(t('handedTo')) + ' · ' + esc(trail.eng || '—')
+        : esc(t('notHanded'))) + '</span>';
+      var problem = problemOf(task);
+      var alert = (trail.unresolved_comms > 0 || problem)
+        ? '<div class="alert"><span>' + esc(problem ? ((problem.late ? t('late') : t('problem')) + ' · ' + problem.text) : t('unresolved')) + '</span>' +
+          (trail.unresolved_comms ? '<strong>' + trail.unresolved_comms + ' ' + esc(t('times')) + '</strong>' : '') + '</div>'
+        : '';
+      var doneCount = 0;
+      var stuckCount = 0;
+      subs.forEach(function (sub) {
+        if (sub.status === 'done') doneCount += 1;
+        if (sub.stuck || sub.status === 'blocked') stuckCount += 1;
+      });
+      var subLine = subs.length
+        ? '<p class="sub-count"><span>' + esc(t('subs')) + '</span><b>' + doneCount + '/' + subs.length + (stuckCount ? ' <em>· ' + stuckCount + '</em>' : '') + '</b></p>'
+        : '';
+      return '<p class="roles">' + bits + '</p>' + alert +
+        '<p class="hold"><span>' + esc(t('holding')) + ' ' + esc(holder.name) + '</span><strong>' + esc(t('heldFor')) + ' ' + esc(duration(holder.since)) + '</strong></p>' +
+        '<span class="did">' + esc(stamp(holder.since)) + ' → ' + esc(t('still')) + '</span>' +
+        (note ? '<span class="did">' + esc(note) + '</span>' : '') + subLine;
+    }
     function api(url, body) {
       var opts = { credentials: 'same-origin', cache: 'no-store' };
       if (body) {
@@ -511,28 +988,49 @@
       openLogin();
       return false;
     }
+    function previewAccount(user, pass) {
+      return user === 'admin' && pass === 'symbion2026';
+    }
+    function previewSession(on) {
+      try {
+        if (on) localStorage.setItem(SESSION_KEY, '1');
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (err) {}
+    }
+    function hasPreviewSession() {
+      try { return localStorage.getItem(SESSION_KEY) === '1'; } catch (err) { return false; }
+    }
     function openLogin() {
-      document.getElementById('loginError').textContent = offline ? t('bannerOff') : '';
+      document.getElementById('loginError').textContent = '';
       document.getElementById('loginLayer').hidden = false;
       document.getElementById('loginUser').focus();
     }
     function closeLogin() { document.getElementById('loginLayer').hidden = true; }
     function openEdit(id) {
-      if (!requireLogin()) return;
+      if (!offline && !requireLogin()) return;
       var task = tasks.filter(function (item) { return item.id === id; })[0];
       if (!task) return;
       editId = id;
+      var trail = trailOf(task);
       document.getElementById('editTitleInput').value = task.title || '';
       document.getElementById('editTitleEn').value = task.title_en || '';
-      document.getElementById('editOwner').value = task.owner_name || '';
+      document.getElementById('editPm').value = trail.pm || (trail.empty ? (task.owner_name || '') : '');
+      document.getElementById('editDesigner').value = trail.designer || '';
+      document.getElementById('editEng').value = trail.eng || '';
       document.getElementById('editDept').value = task.owner_department || '';
       document.getElementById('editStart').value = dateInput(task.created_at);
       document.getElementById('editStart').max = dateInput(null);
       document.getElementById('editNote').value = task.last_note || '';
       document.getElementById('editNoteEn').value = task.last_note_en || '';
       document.getElementById('editError').textContent = '';
+      var handed = document.querySelectorAll('#editHanded input');
+      for (var h = 0; h < handed.length; h++) handed[h].checked = handed[h].value === (trail.handed ? '1' : '0');
       var radios = document.querySelectorAll('#editStatus input');
-      for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === (task.status || 'pending');
+      var base = baseStatus(task.status);
+      for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === base;
+      fillRows('editSubs', 'sub', subsOf(task));
+      fillRows('editComms', 'comm', (trail.events || []).filter(function (ev) { return ev.type === 'comm'; }));
+      paintResult('edit');
       document.getElementById('editLayer').hidden = false;
       document.querySelector('.page').classList.add('is-detail');
     }
@@ -552,6 +1050,7 @@
       boardLink.textContent = t('board');
       if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') boardLink.href = 'index.html';
       document.getElementById('lang').textContent = t('lang');
+      paintScheme();
       document.getElementById('sessionBtn').textContent = loggedIn ? t('logout') : t('login');
       document.getElementById('addHeading').textContent = t('add');
       document.getElementById('addSubmit').textContent = t('submit');
@@ -565,21 +1064,23 @@
       document.getElementById('loginCancel').textContent = t('cancel');
       document.getElementById('editSave').textContent = t('save');
       var banner = document.getElementById('banner');
-      banner.hidden = loggedIn;
-      banner.textContent = offline ? t('bannerOff') : t('bannerIn');
+      banner.hidden = false;
+      banner.textContent = offline ? (loggedIn ? t('bannerLocal') : t('bannerOff')) : (loggedIn ? '' : t('bannerIn'));
+      if (!offline && loggedIn) banner.hidden = true;
+      var shown = derivedCounts(tasks);
       var order = ['pending', 'running', 'blocked', 'done'];
       document.getElementById('counts').innerHTML = order.map(function (key) {
-        return '<span class="filter is-' + key + '"><i class="dot"></i>' + esc(t(key)) + ' ' + (counts[key] || 0) + '</span>';
+        return '<span class="filter is-' + key + '"><i class="dot"></i>' + esc(t(key)) + ' ' + (shown[key] || 0) + '</span>';
       }).join('');
-      var statusLabels = document.querySelectorAll('.status-radios label span');
+      var statusLabels = document.querySelectorAll('#addStatus label span, #editStatus label span');
       for (var s = 0; s < statusLabels.length; s++) {
         var input = statusLabels[s].parentNode.querySelector('input');
         if (input) statusLabels[s].textContent = t(input.value);
       }
       var pairs = [
-        ['addTitle', 'titleZh'], ['addTitleEn', 'titleEn'], ['addOwner', 'owner'], ['addDept', 'dept'],
+        ['addTitle', 'titleZh'], ['addTitleEn', 'titleEn'], ['addPm', 'pm'], ['addDesigner', 'designer'], ['addEng', 'eng'], ['addDept', 'dept'],
         ['addStart', 'start'], ['addNote', 'note'], ['addNoteEn', 'noteEn'],
-        ['editTitleInput', 'titleZh'], ['editTitleEn', 'titleEn'], ['editOwner', 'owner'], ['editDept', 'dept'],
+        ['editTitleInput', 'titleZh'], ['editTitleEn', 'titleEn'], ['editPm', 'pm'], ['editDesigner', 'designer'], ['editEng', 'eng'], ['editDept', 'dept'],
         ['editStart', 'start'], ['editNote', 'note'], ['editNoteEn', 'noteEn'],
         ['loginUser', 'user'], ['loginPass', 'pass']
       ];
@@ -588,11 +1089,27 @@
         var label = field && field.parentNode.querySelector('label');
         if (label) label.textContent = t(pair[1]);
       });
-      document.querySelector('#addForm .field-label').textContent = t('status');
-      document.querySelector('#editStatus').previousElementSibling.textContent = t('status');
+      ['add', 'edit'].forEach(function (prefix) {
+        document.getElementById(prefix + 'StatusLabel').textContent = t('status');
+        document.getElementById(prefix + 'ResultLabel').textContent = t('shownAs');
+        document.getElementById(prefix + 'ResultHint').textContent = t('resultHint');
+        document.getElementById(prefix + 'HandedLabel').textContent = t('handoff');
+        document.getElementById(prefix + 'SubsLabel').textContent = t('subs');
+        document.getElementById(prefix + 'CommsLabel').textContent = t('comms');
+        document.getElementById(prefix + 'SubBtn').textContent = t('addSub');
+        document.getElementById(prefix + 'CommBtn').textContent = t('addComm');
+        document.getElementById(prefix + 'EngHint').textContent = t('engHint');
+        document.getElementById(prefix + 'Eng').placeholder = t('phEng');
+      });
+      setHandedLabels();
+      localizeRows();
+      paintResult('add');
+      if (!document.getElementById('editLayer').hidden) paintResult('edit');
       document.getElementById('addTitle').placeholder = t('phTitle');
+      document.getElementById('addTitleEn').placeholder = t('phTitleEn');
       document.getElementById('addDept').placeholder = t('phDept');
       document.getElementById('addNote').placeholder = t('phNote');
+      document.getElementById('addNoteEn').placeholder = t('phNoteEn');
       if (!tasks.length) {
         document.getElementById('board').innerHTML = '<p class="empty-state">' + esc(showArchived ? t('emptyArchive') : t('empty')) + '</p>';
         return;
@@ -607,7 +1124,7 @@
       document.getElementById('board').innerHTML = groupOrder.map(function (name) {
         var list = map[name];
         var cards = list.map(function (task, index) {
-          var status = task.status || 'pending';
+          var status = viewStatus(task);
           var note = noteOf(task);
           var move = showArchived ? '' :
             '<button type="button" class="capsule" data-action="up" data-id="' + task.id + '"' + (index === 0 ? ' disabled' : '') + '>' + esc(t('up')) + '</button>' +
@@ -615,10 +1132,7 @@
           return '<article class="job is-' + status + '" data-id="' + task.id + '" draggable="' + (showArchived ? 'false' : 'true') + '">' +
             '<div class="job-top"><h3 class="job-title">' + esc(titleOf(task)) + '</h3>' +
             '<span class="status-pill"><i class="dot"></i>' + esc(t(status)) + '</span></div>' +
-            '<p class="roles"><span>' + esc(t('owner')) + ' <b>' + esc(task.owner_name || '—') + '</b></span>' +
-            '<span>' + esc(t('held')) + ' <b>' + esc(duration(task.created_at)) + '</b></span></p>' +
-            '<span class="did">' + esc(stamp(task.created_at)) + ' → ' + esc(t('still')) + '</span>' +
-            (note ? '<span class="did">' + esc(note) + '</span>' : '') +
+            cardMeta(task, note) +
             '<div class="actions">' + move +
             '<button type="button" class="capsule" data-action="edit" data-id="' + task.id + '">' + esc(t('edit')) + '</button>' +
             '<button type="button" class="capsule" data-action="archive" data-id="' + task.id + '">' + esc(showArchived ? t('unarchive') : t('archive')) + '</button>' +
@@ -627,21 +1141,119 @@
         return '<section class="dept"><header class="dept-head"><h2>' + esc(name) + '</h2><b>' + list.length + ' ' + esc(t('projects')) + '</b></header><div class="dept-body">' + cards + '</div></section>';
       }).join('');
     }
+    function dateToTs(value) {
+      if (typeof value === 'number' && isFinite(value)) return value;
+      var text = String(value || '');
+      if (/^\d+$/.test(text) && text.length > 8) return Number(text);
+      var parts = text.split('-');
+      if (parts.length === 3) {
+        var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+        if (!isNaN(dt.getTime())) return Math.floor(dt.getTime() / 1000);
+      }
+      return Math.floor(Date.now() / 1000);
+    }
+    function readLink() {
+      try {
+        var raw = localStorage.getItem(LINK_KEY);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.tasks) || !data.tasks.length) return null;
+        return data;
+      } catch (err) { return null; }
+    }
+    function writeLink(list, updated) {
+      var now = updated || Math.floor(Date.now() / 1000);
+      var active = list.filter(function (task) { return !Number(task.is_archived); });
+      var data = { ok: true, linked: true, last_updated: now, tasks: list, counts: derivedCounts(active) };
+      try { localStorage.setItem(LINK_KEY, JSON.stringify(data)); } catch (err) {}
+      return data;
+    }
+    function visibleTasks(list) {
+      return list.filter(function (task) {
+        return showArchived ? Number(task.is_archived) : !Number(task.is_archived);
+      });
+    }
     function applyData(data) {
-      tasks = data.tasks || [];
+      allTasks = data.tasks || [];
+      tasks = visibleTasks(allTasks);
       counts = data.counts || {};
       lastUpdated = data.last_updated;
       paint();
     }
     function loadTasks() {
+      var linked = readLink();
+      if (offline) {
+        if (linked) applyData(linked);
+        else applyData(writeLink(SNAPSHOT.tasks, SNAPSHOT.last_updated));
+        return Promise.resolve();
+      }
       var url = 'api.php?action=list' + (showArchived ? '&show_archived=1' : '');
-      return api(url).then(applyData).catch(function (err) {
+      return api(url).then(function (data) {
+        var rich = (data.tasks || []).some(function (task) { return task && task.trail; });
+        if (rich) { applyData(writeLink(data.tasks, data.last_updated)); return; }
+        if (linked) { applyData(linked); return; }
+        applyData(data);
+      }).catch(function (err) {
         if (err && err.status === 401) {
           loggedIn = false;
           openLogin();
         }
-        if (!tasks.length) applyData(SNAPSHOT);
+        offline = true;
+        if (linked) applyData(linked);
+        else if (!allTasks.length) applyData(writeLink(SNAPSHOT.tasks, SNAPSHOT.last_updated));
       });
+    }
+    function recordFromPayload(payload, previous, id) {
+      return {
+        id: id,
+        title: payload.title,
+        title_en: payload.title_en || '',
+        owner_name: payload.owner_name,
+        owner_department: payload.owner_department || '',
+        status: payload.status,
+        created_at: dateToTs(payload.created_at),
+        last_note: payload.last_note || '',
+        last_note_en: payload.last_note_en || '',
+        updated_at: Math.floor(Date.now() / 1000),
+        is_archived: previous ? previous.is_archived : 0,
+        sort_order: previous ? previous.sort_order : (allTasks.length + 1),
+        trail: payload.trail,
+        subtasks: payload.subtasks || []
+      };
+    }
+    function commitLocal(payload, isNew) {
+      var now = Math.floor(Date.now() / 1000);
+      var list = allTasks.slice();
+      if (isNew) {
+        var id = list.reduce(function (max, task) { return Math.max(max, Number(task.id) || 0); }, 0) + 1;
+        list.push(recordFromPayload(payload, null, id));
+      } else {
+        list = list.map(function (task) {
+          if (Number(task.id) !== Number(payload.id)) return task;
+          return recordFromPayload(payload, task, task.id);
+        });
+      }
+      applyData(writeLink(list, now));
+    }
+    function persistOrder() {
+      var kept = allTasks.filter(function (task) {
+        return showArchived ? !Number(task.is_archived) : Number(task.is_archived);
+      });
+      allTasks = showArchived ? kept.concat(tasks) : tasks.concat(kept);
+      writeLink(allTasks, Math.floor(Date.now() / 1000));
+    }
+    function resetAddForm(form) {
+      form.reset();
+      form.querySelector('input[value="pending"]').checked = true;
+      document.querySelector('#addHanded input[value="0"]').checked = true;
+      fillRows('addSubs', 'sub', []);
+      fillRows('addComms', 'comm', []);
+      document.getElementById('addStart').value = dateInput(null);
+      paintResult('add');
+    }
+    function sayOk(node) {
+      node.classList.add('is-ok');
+      node.textContent = t('savedLocal');
     }
     function idsInOrder() {
       return Array.prototype.map.call(document.querySelectorAll('.job'), function (node) {
@@ -654,10 +1266,11 @@
       var map = {};
       tasks.forEach(function (task) { map[task.id] = task; });
       tasks = ids.map(function (id) { return map[id]; }).filter(Boolean);
+      persistOrder();
       api('api.php?action=reorder', { ids: ids }).catch(function () { return loadTasks(); }).finally(function () { savingOrder = false; });
     }
     function move(id, direction) {
-      if (!requireLogin()) return;
+      if (!offline && !requireLogin()) return;
       var index = -1;
       for (var i = 0; i < tasks.length; i++) if (tasks[i].id === id) index = i;
       var task = tasks[index];
@@ -673,19 +1286,45 @@
       tasks[a] = other;
       tasks[b] = task;
       paint();
-      commitOrder(tasks.map(function (item) { return item.id; }));
+      if (offline) persistOrder();
+      else commitOrder(tasks.map(function (item) { return item.id; }));
     }
     document.getElementById('addStart').value = dateInput(null);
     document.getElementById('addStart').max = dateInput(null);
+    function paintScheme() {
+      var night = document.documentElement.dataset.scheme === 'night';
+      var btn = document.getElementById('schemeBtn');
+      btn.setAttribute('aria-label', night ? t('schemeDay') : t('schemeNight'));
+      btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    }
+    document.getElementById('schemeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.scheme === 'night' ? 'day' : 'night';
+      try { localStorage.setItem('symbion-scheme', next); } catch (err) {}
+      applyScheme();
+      paintScheme();
+    });
+    window.addEventListener('storage', function (event) {
+      if (event.key !== 'symbion-scheme') return;
+      applyScheme();
+      paintScheme();
+    });
     document.getElementById('lang').addEventListener('click', function () {
       lang = lang === 'zh' ? 'en' : 'zh';
       paint();
     });
     document.getElementById('sessionBtn').addEventListener('click', function () {
       if (!loggedIn) { openLogin(); return; }
+      if (offline) {
+        loggedIn = false;
+        showArchived = false;
+        previewSession(false);
+        paint();
+        return;
+      }
       api('login.php?action=logout', {}).finally(function () {
         loggedIn = false;
         showArchived = false;
+        previewSession(false);
         loadTasks();
       });
     });
@@ -695,47 +1334,97 @@
       event.preventDefault();
       var error = document.getElementById('loginError');
       error.textContent = '';
+      var user = document.getElementById('loginUser').value.trim();
+      var pass = document.getElementById('loginPass').value;
       api('login.php?action=login', {
-        username: document.getElementById('loginUser').value.trim(),
-        password: document.getElementById('loginPass').value
+        username: user,
+        password: pass
       }).then(function () {
         loggedIn = true;
         offline = false;
+        previewSession(false);
         document.getElementById('loginForm').reset();
         closeLogin();
         return loadTasks();
       }).catch(function (err) {
-        error.textContent = (err && err.message) || t('fail');
+        var unreachable = offline || !err || !err.status || err.status === 404;
+        if (unreachable && previewAccount(user, pass)) {
+          loggedIn = true;
+          offline = true;
+          previewSession(true);
+          document.getElementById('loginForm').reset();
+          closeLogin();
+          paint();
+          return;
+        }
+        error.textContent = unreachable ? t('badLogin') : ((err && err.message) || t('fail'));
       });
     });
     document.getElementById('archiveToggle').addEventListener('click', function () {
-      if (!loggedIn) { openLogin(); return; }
+      if (!offline && !loggedIn) { openLogin(); return; }
       showArchived = !showArchived;
-      loadTasks();
+      if (offline) applyData({ tasks: allTasks, counts: counts, last_updated: lastUpdated });
+      else loadTasks();
     });
+    function bindDraft(prefix) {
+      document.getElementById(prefix + 'SubBtn').addEventListener('click', function () {
+        document.getElementById(prefix + 'Subs').insertAdjacentHTML('beforeend', subRow({}));
+        paintResult(prefix);
+      });
+      document.getElementById(prefix + 'CommBtn').addEventListener('click', function () {
+        document.getElementById(prefix + 'Comms').insertAdjacentHTML('beforeend', commRow({}));
+        paintResult(prefix);
+      });
+      var form = document.getElementById(prefix + 'Form');
+      form.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-remove]');
+        if (!btn || !form.contains(btn)) return;
+        var row = btn.closest('.repeat-row');
+        if (row) row.remove();
+        paintResult(prefix);
+      });
+      form.addEventListener('input', function () { paintResult(prefix); });
+      form.addEventListener('change', function (event) {
+        var target = event.target;
+        if (target && target.getAttribute && target.getAttribute('data-k') === 'late' && target.checked) {
+          var row = target.closest('.repeat-row');
+          var open = row && row.querySelector('[data-k="open"]');
+          if (open) open.checked = true;
+        }
+        paintResult(prefix);
+      });
+    }
+    bindDraft('add');
+    bindDraft('edit');
     document.getElementById('addForm').addEventListener('submit', function (event) {
       event.preventDefault();
-      if (!requireLogin()) return;
       var form = event.currentTarget;
       var error = document.getElementById('addError');
       error.textContent = '';
-      var status = form.querySelector('input[name="status"]:checked');
-      var button = document.getElementById('addSubmit');
-      button.disabled = true;
-      api('api.php?action=add', {
+      error.classList.remove('is-ok');
+      var built = buildRecord('add', null);
+      if (built.error) { error.textContent = built.error; return; }
+      var payload = {
         title: document.getElementById('addTitle').value.trim(),
         title_en: document.getElementById('addTitleEn').value.trim(),
-        owner_name: document.getElementById('addOwner').value.trim(),
         owner_department: document.getElementById('addDept').value.trim(),
-        status: status ? status.value : 'pending',
         last_note: document.getElementById('addNote').value.trim(),
         last_note_en: document.getElementById('addNoteEn').value.trim(),
         created_at: document.getElementById('addStart').value
-      }).then(function () {
-        form.reset();
-        form.querySelector('input[value="pending"]').checked = true;
-        document.getElementById('addStart').value = dateInput(null);
-        return loadTasks();
+      };
+      Object.keys(built.body).forEach(function (key) { payload[key] = built.body[key]; });
+      if (offline) {
+        commitLocal(payload, true);
+        resetAddForm(form);
+        sayOk(error);
+        return;
+      }
+      if (!requireLogin()) return;
+      var button = document.getElementById('addSubmit');
+      button.disabled = true;
+      api('api.php?action=add', payload).then(function () {
+        commitLocal(payload, true);
+        resetAddForm(form);
       }).catch(function (err) {
         error.textContent = (err && err.message) || t('fail');
       }).finally(function () { button.disabled = false; });
@@ -749,9 +1438,31 @@
       else if (action === 'up') move(id, 'up');
       else if (action === 'down') move(id, 'down');
       else if (action === 'archive') {
+        if (offline) {
+          var now = Math.floor(Date.now() / 1000);
+          allTasks = allTasks.map(function (task) {
+            if (Number(task.id) !== id) return task;
+            var next = {};
+            for (var key in task) next[key] = task[key];
+            next.is_archived = showArchived ? 0 : 1;
+            return next;
+          });
+          applyData(writeLink(allTasks, now));
+          return;
+        }
         if (!requireLogin()) return;
         button.disabled = true;
-        api('api.php?action=archive', { id: id }).then(loadTasks).catch(function (err) {
+        api('api.php?action=archive', { id: id }).then(function () {
+          allTasks = allTasks.map(function (task) {
+            if (Number(task.id) !== id) return task;
+            var next = {};
+            for (var key in task) next[key] = task[key];
+            next.is_archived = showArchived ? 0 : 1;
+            return next;
+          });
+          writeLink(allTasks, Math.floor(Date.now() / 1000));
+          return loadTasks();
+        }).catch(function (err) {
           document.getElementById('addError').textContent = (err && err.message) || t('fail');
         }).finally(function () { button.disabled = false; });
       }
@@ -762,20 +1473,29 @@
       event.preventDefault();
       var error = document.getElementById('editError');
       error.textContent = '';
-      var status = document.querySelector('#editStatus input:checked');
-      api('api.php?action=edit', {
+      var current = tasks.filter(function (item) { return item.id === editId; })[0];
+      error.classList.remove('is-ok');
+      var built = buildRecord('edit', current);
+      if (built.error) { error.textContent = built.error; return; }
+      var payload = {
         id: editId,
         title: document.getElementById('editTitleInput').value.trim(),
         title_en: document.getElementById('editTitleEn').value.trim(),
-        owner_name: document.getElementById('editOwner').value.trim(),
         owner_department: document.getElementById('editDept').value.trim(),
-        status: status ? status.value : 'pending',
         last_note: document.getElementById('editNote').value.trim(),
         last_note_en: document.getElementById('editNoteEn').value.trim(),
         created_at: document.getElementById('editStart').value
-      }).then(function () {
+      };
+      Object.keys(built.body).forEach(function (key) { payload[key] = built.body[key]; });
+      if (offline) {
+        commitLocal(payload, false);
         closeEdit();
-        return loadTasks();
+        return;
+      }
+      if (!requireLogin()) return;
+      api('api.php?action=edit', payload).then(function () {
+        commitLocal(payload, false);
+        closeEdit();
       }).catch(function (err) {
         error.textContent = (err && err.message) || t('fail');
       });
@@ -810,6 +1530,7 @@
         if (!dragId) return;
         dragId = null;
         var nextIds = idsInOrder();
+        if (offline) { persistOrder(); paint(); return; }
         if (!requireLogin()) { paint(); return; }
         commitOrder(nextIds);
         paint();
@@ -852,10 +1573,13 @@
     });
     api('login.php?action=check').then(function (data) {
       loggedIn = !!data.logged_in;
+      offline = false;
+      if (loggedIn) previewSession(false);
       return loadTasks();
     }).catch(function () {
       offline = true;
-      applyData(SNAPSHOT);
+      loggedIn = hasPreviewSession();
+      return loadTasks();
     });
     paint();
   </script>
